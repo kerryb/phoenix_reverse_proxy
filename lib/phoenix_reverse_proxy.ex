@@ -66,7 +66,7 @@ defmodule PhoenixReverseProxy do
 
   defmacro __using__(opts) do
     # `:generate` silences some warnings from `init/1` and `call/2` redefinition of `Plug.Conn`
-    quote [{:location, :keep}, :generated] do
+    quote location: :keep, generated: true do
       Module.register_attribute(__MODULE__, :reverse_proxy_routes, accumulate: true)
       Module.register_attribute(__MODULE__, :default_reverse_proxy_endpoint, accumulate: false)
       @before_compile unquote(PhoenixReverseProxy)
@@ -319,7 +319,7 @@ defmodule PhoenixReverseProxy do
     dispatches =
       for {_domain, routes} <- sorted_routes_by_domain do
         for {endpoint, domain, path_prefix, :_} <- routes, is_binary(path_prefix) do
-          quote [{:location, :keep}, :generated] do
+          quote location: :keep, generated: true do
             defp match_endpoint_int(unquote(domain |> reverse_domain()), [
                    unquote_splicing(String.split(path_prefix, "/", trim: true)) | _
                  ]) do
@@ -330,7 +330,7 @@ defmodule PhoenixReverseProxy do
       end ++
         for {_domain, routes} <- sorted_routes_by_domain do
           for {endpoint, domain, :_, :_} <- routes do
-            quote [{:location, :keep}, :generated] do
+            quote location: :keep, generated: true do
               defp match_endpoint_int(unquote(domain |> reverse_domain()), _) do
                 unquote(endpoint)
               end
@@ -340,7 +340,7 @@ defmodule PhoenixReverseProxy do
         for {_domain, routes} <- sorted_routes_by_domain do
           for {endpoint, domain, path_prefix, :include_subdomains} <- routes,
               is_binary(path_prefix) do
-            quote [{:location, :keep}, :generated] do
+            quote location: :keep, generated: true do
               defp match_endpoint_int(unquote(domain |> reverse_domain()) <> "." <> _, [
                      unquote_splicing(String.split(path_prefix, "/", trim: true)) | _
                    ]) do
@@ -351,7 +351,7 @@ defmodule PhoenixReverseProxy do
         end ++
         for {_domain, routes} <- sorted_routes_by_domain do
           for {endpoint, domain, :_, :include_subdomains} <- routes do
-            quote [{:location, :keep}, :generated] do
+            quote location: :keep, generated: true do
               defp match_endpoint_int(unquote(domain |> reverse_domain()) <> "." <> _, _) do
                 unquote(endpoint)
               end
@@ -360,7 +360,7 @@ defmodule PhoenixReverseProxy do
         end ++
         for {_domain, routes} <- sorted_routes_by_domain do
           for {endpoint, :_, path_prefix, :all_domains} <- routes do
-            quote [{:location, :keep}, :generated] do
+            quote location: :keep, generated: true do
               defp match_endpoint_int(_, [
                      unquote_splicing(String.split(path_prefix, "/", trim: true)) | _
                    ]) do
@@ -370,14 +370,14 @@ defmodule PhoenixReverseProxy do
           end
         end ++
         [
-          quote [{:location, :keep}, :generated] do
+          quote location: :keep, generated: true do
             defp match_endpoint_int(_, _) do
               unquote(default_reverse_proxy_endpoint)
             end
           end
         ]
 
-    quote [{:location, :keep}, :generated] do
+    quote location: :keep, generated: true do
       duplicated_sockets =
         for endpoint <- unquote(endpoints) do
           for phoenix_socket <- endpoint.__sockets__() do
